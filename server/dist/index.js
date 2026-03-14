@@ -2,6 +2,8 @@ import express from "express";
 import "dotenv/config";
 import * as path from "path";
 import { fileURLToPath } from "url";
+import ejs from "ejs";
+import { sendEmail } from "./config/mail.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -11,8 +13,12 @@ app.use(express.static("public"));
 // * Set View engine
 app.set("view engine", "ejs");
 app.set("views", path.resolve(__dirname, "./views"));
-app.get("/", (req, res) => {
-    res.render("welcome");
+app.get("/", async (req, res) => {
+    const html = await ejs.renderFile(__dirname + "/views/emails/welcome.ejs", {
+        name: "Swaroop",
+    });
+    await sendEmail("swaroop4896@gmail.com", "Testing", html);
+    return res.json({ message: "Email sent successfully" });
 });
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
