@@ -3,7 +3,6 @@ import "dotenv/config";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import ejs from "ejs";
-import { sendEmail } from "./config/mail.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,9 +16,16 @@ app.get("/", async (req, res) => {
     const html = await ejs.renderFile(__dirname + "/views/emails/welcome.ejs", {
         name: "Swaroop",
     });
-    await sendEmail("swaroop4896@gmail.com", "Testing", html);
+    await emailQueue.add(emailQueueName, {
+        to: "swaroop4896@gmail.com",
+        subject: "Welcome to my website",
+        body: html,
+    });
     return res.json({ message: "Email sent successfully" });
 });
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
+// Queeues
+import "./jobs/index.js";
+import { emailQueue, emailQueueName } from "./jobs/EmailJob.js";
