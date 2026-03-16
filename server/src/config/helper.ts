@@ -1,4 +1,7 @@
 import { ZodError } from "zod";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import ejs from "ejs";
 
 export const formatError = (error: ZodError): any => {
   const errors: any = {};
@@ -8,4 +11,13 @@ export const formatError = (error: ZodError): any => {
   });
 
   return errors;
+};
+
+export const renderEmailEjs = async (fileName: string, payload: any) => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const html = await ejs.renderFile(
+    __dirname + `/views/emails/${fileName}.ejs`,
+    payload,
+  );
+  return html;
 };
