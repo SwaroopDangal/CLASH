@@ -10,6 +10,6 @@ export const formatError = (error) => {
 };
 export const renderEmailEjs = async (fileName, payload) => {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
-    const html = await ejs.renderFile(__dirname + `/views/emails/${fileName}.ejs`, payload);
+    const html = await ejs.renderFile(__dirname + `../../views/emails/${fileName}.ejs`, payload);
     return html;
 };
