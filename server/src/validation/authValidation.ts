@@ -24,3 +24,5 @@ export const loginSchema = z.object({
     .email({ message: "Please enter correct email." }),
   password: z.string({ message: "Password is required." }),
 });
+
+
