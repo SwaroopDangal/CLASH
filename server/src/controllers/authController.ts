@@ -1,10 +1,11 @@
 import { RequestHandler } from "express";
-import { registerSchema } from "../validation/authValidation.js";
+import { loginSchema, registerSchema } from "../validation/authValidation.js";
 import { ZodError } from "zod";
 import { formatError, renderEmailEjs } from "../config/helper.js";
 import { prisma } from "../config/db.js";
 import bcrypt from "bcrypt";
 import { v4 as uuidv4 } from "uuid";
+import jwt from "jsonwebtoken";
 import { emailQueue, emailQueueName } from "../jobs/EmailJob.js";
 
 export const registerUserController: RequestHandler = async (req, res) => {
@@ -46,6 +47,53 @@ export const registerUserController: RequestHandler = async (req, res) => {
     return res
       .status(201)
       .json({ message: "Please check your email to verify your account" });
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ZodError) {
+      const errors = formatError(error);
+      return res.status(422).json({ message: "Invalid data", errors });
+    }
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+};
+
+export const loginUserController: RequestHandler = async (req, res) => {
+  try {
+    const payload = loginSchema.parse(req.body);
+
+    // Check email
+    const user = await prisma.user.findUnique({
+      where: { email: payload.email },
+    });
+    if (!user || user === null) {
+      return res.status(422).json({ errors: { email: "Email not found" } });
+    }
+
+    // check password
+    const compare = await bcrypt.compare(payload.password, user.password);
+    if (!compare) {
+      return res
+        .status(422)
+        .json({ errors: { password: "Invalid credentials" } });
+    }
+
+    // JWT payload
+    const JWTpayload = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    };
+    const token = jwt.sign(JWTpayload, process.env.SECRET_KEY!, {
+      expiresIn: "365d",
+    });
+
+    return res.status(200).json({
+      message: "Login successful",
+      data: {
+        ...JWTpayload,
+        token: `Bearer ${token}`,
+      },
+    });
   } catch (error) {
     console.log(error);
     if (error instanceof ZodError) {
