@@ -10,6 +10,7 @@ import { emailQueue, emailQueueName } from "../jobs/EmailJob.js";
 
 export const registerUserController: RequestHandler = async (req, res) => {
   try {
+    console.log(req.body);
     const payload = registerSchema.parse(req.body);
     let user = await prisma.user.findUnique({
       where: { email: payload.email },
@@ -47,13 +48,19 @@ export const registerUserController: RequestHandler = async (req, res) => {
     return res
       .status(201)
       .json({ message: "Please check your email to verify your account" });
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.log("FULL ERROR 👉", error);
+    console.log("STACK 👉", error?.stack);
+
     if (error instanceof ZodError) {
       const errors = formatError(error);
       return res.status(422).json({ message: "Invalid data", errors });
     }
-    return res.status(500).json({ message: "Something went wrong" });
+
+    return res.status(500).json({
+      message: "Something went wrong",
+      error: error?.message,
+    });
   }
 };
 
@@ -94,6 +101,37 @@ export const loginUserController: RequestHandler = async (req, res) => {
         token: `Bearer ${token}`,
       },
     });
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ZodError) {
+      const errors = formatError(error);
+      return res.status(422).json({ message: "Invalid data", errors });
+    }
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+};
+
+export const checkLoginUserController: RequestHandler = async (req, res) => {
+  try {
+    const payload = loginSchema.parse(req.body);
+
+    // Check email
+    const user = await prisma.user.findUnique({
+      where: { email: payload.email },
+    });
+    if (!user || user === null) {
+      return res.status(422).json({ errors: { email: "Email not found" } });
+    }
+
+    // check password
+    const compare = await bcrypt.compare(payload.password, user.password);
+    if (!compare) {
+      return res
+        .status(422)
+        .json({ errors: { password: "Invalid credentials" } });
+    }
+
+    return res.status(200).json({ message: "Credentials are valid" });
   } catch (error) {
     console.log(error);
     if (error instanceof ZodError) {
