@@ -1,3 +1,5 @@
+import { LOGIN_URL } from "@/lib/apiEndpoints";
+import axios from "axios";
 import { sign } from "crypto";
 import NextAuth, { ISODateString } from "next-auth";
 import { JWT } from "next-auth/jwt";
@@ -48,7 +50,11 @@ export const authOptions = {
         password: {},
       },
       async authorize(credentials, req) {
-        const user = { id: "1", name: "J Smith", email: "jsmith@example.com" };
+        const { data } = await axios.post(LOGIN_URL, {
+          email: credentials?.email,
+          password: credentials?.password,
+        });
+        const user = data?.data;
         if (user) {
           return user;
         } else {
