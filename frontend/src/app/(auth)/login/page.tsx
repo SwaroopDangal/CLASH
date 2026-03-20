@@ -1,6 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import Login from "@/components/auth/Login";
 import Link from "next/link";
 import React from "react";
 
@@ -15,44 +13,7 @@ const page = () => {
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Login</h2>
           <p className="text-gray-600 text-sm">Welcome back</p>
         </div>
-
-        <form className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-gray-700">
-              Email
-            </Label>
-            <Input
-              placeholder="Type your email"
-              name="email"
-              type="email"
-              className="focus:ring-purple-400"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password" className="text-gray-700">
-              Password
-            </Label>
-            <Input
-              type="password"
-              placeholder="Type your password"
-              name="password"
-              className="focus:ring-purple-400"
-            />
-            <div className="text-right pt-1">
-              <Link
-                href="/forgot-password"
-                className="text-sm text-purple-600 hover:text-purple-700 transition-colors"
-              >
-                Forgot Password?
-              </Link>
-            </div>
-          </div>
-          <div className="pt-2">
-            <Button className="w-full bg-linear-to-r from-pink-400 to-purple-500 hover:from-pink-500 hover:to-purple-600 text-white font-semibold">
-              Submit
-            </Button>
-          </div>
-        </form>
+        <Login />
         <p className="text-center mt-6 text-gray-700 text-sm">
           Don't have an account ?{" "}
           <Link
