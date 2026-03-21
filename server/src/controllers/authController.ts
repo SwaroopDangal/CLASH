@@ -1,5 +1,9 @@
 import { RequestHandler } from "express";
-import { loginSchema, registerSchema } from "../validation/authValidation.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+} from "../validation/authValidation.js";
 import { ZodError } from "zod";
 import { formatError, renderEmailEjs } from "../config/helper.js";
 import { prisma } from "../config/db.js";
@@ -132,6 +136,48 @@ export const checkLoginUserController: RequestHandler = async (req, res) => {
     }
 
     return res.status(200).json({ message: "Credentials are valid" });
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ZodError) {
+      const errors = formatError(error);
+      return res.status(422).json({ message: "Invalid data", errors });
+    }
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+};
+
+export const forgotPasswordController: RequestHandler = async (req, res) => {
+  try {
+    const payload = forgotPasswordSchema.parse(req.body);
+    const user = await prisma.user.findUnique({
+      where: { email: payload.email },
+    });
+    if (!user || user === null) {
+      return res.status(422).json({ errors: { email: "Email not found" } });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const token = await bcrypt.hash(uuidv4(), salt);
+    await prisma.user.update({
+      where: {
+        email: payload.email,
+      },
+      data: {
+        password_reset_token: token,
+        token_send_at: new Date().toISOString(),
+      },
+    });
+
+    const url = `${process.env.CLIENT_URL}/reset-password?email=${payload.email}&token=${token}`;
+    const html = await renderEmailEjs("forgot-password", { url });
+    await emailQueue.add(emailQueueName, {
+      to: payload.email,
+      subject: "Reset your password",
+      body: html,
+    });
+    return res.status(200).json({
+      message: "Please check your email to reset your password",
+    });
   } catch (error) {
     console.log(error);
     if (error instanceof ZodError) {

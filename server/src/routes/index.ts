@@ -7,4 +7,5 @@ const router = Router();
 router.use("/api/auth", AuthRoutes);
 router.use("/", verifyRoutes);
 
+
 export default router;
