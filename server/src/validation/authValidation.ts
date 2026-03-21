@@ -30,3 +30,18 @@ export const forgotPasswordSchema = z.object({
     .string({ message: "Email is required." })
     .email({ message: "Please enter correct email." }),
 });
+
+export const resetPasswordSchema = z
+  .object({
+    email: z
+      .string({ message: "Email is required." })
+      .email({ message: "Please enter correct email." }),
+    password: z
+      .string({ message: "Password is required." })
+      .min(6, { message: "Password must be 6 characters long." }),
+    confirm_password: z.string({ message: "Confirm Password is required." }),
+  })
+  .refine((data) => data.password === data.confirm_password, {
+    message: "Confirm Password and Password do not match.",
+    path: ["confirm_password"],
+  });
