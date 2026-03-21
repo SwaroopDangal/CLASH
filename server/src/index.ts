@@ -13,6 +13,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static("public"));
+app.use(appLimiter);
 
 // ROutes
 app.use(Routes);
@@ -41,3 +42,4 @@ app.listen(PORT, () => {
 // Queeues
 import "./jobs/index.js";
 import { emailQueue, emailQueueName } from "./jobs/EmailJob.js";
+import { appLimiter } from "./config/rateLimit.js";
