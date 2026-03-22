@@ -36,6 +36,7 @@ export const resetPasswordSchema = z
     email: z
       .string({ message: "Email is required." })
       .email({ message: "Please enter correct email." }),
+    token: z.string({ message: "Token is required." }),
     password: z
       .string({ message: "Password is required." })
       .min(6, { message: "Password must be 6 characters long." }),
