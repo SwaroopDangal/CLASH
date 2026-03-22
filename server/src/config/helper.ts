@@ -2,6 +2,7 @@ import { ZodError } from "zod";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import ejs from "ejs";
+import moment from "moment";
 
 export const formatError = (error: ZodError): any => {
   const errors: any = {};
@@ -20,4 +21,11 @@ export const renderEmailEjs = async (fileName: string, payload: any) => {
     payload,
   );
   return html;
+};
+
+export const checkDateHoursDiff = (date: Date | string) => {
+  const now = moment();
+  const tokenSendAt = moment(date);
+  const difference = moment.duration(now.diff(tokenSendAt));
+  return difference.asHours();
 };
