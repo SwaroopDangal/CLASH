@@ -4,7 +4,9 @@ import {
   CHECK_CREDENTIALS_URL,
   FORGOT_PASSWORD_URL,
   REGISTER_URL,
+  RESET_PASSWORD_URL,
 } from "@/lib/apiEndpoints";
+import { handleAxiosError } from "@/lib/helper";
 import axios, { AxiosError } from "axios";
 
 export async function registerAction(prevState: any, formData: FormData) {
@@ -22,20 +24,7 @@ export async function registerAction(prevState: any, formData: FormData) {
       errors: {},
     };
   } catch (error) {
-    if (error instanceof AxiosError) {
-      if (error.response?.status === 422) {
-        return {
-          status: 422,
-          message: error.response?.data?.message,
-          errors: error.response?.data?.errors,
-        };
-      }
-    }
-    return {
-      status: 500,
-      message: "Something went wrong.please try again!",
-      errors: {},
-    };
+    return handleAxiosError(error);
   }
 }
 
@@ -55,22 +44,7 @@ export async function loginAction(prevState: any, formData: FormData) {
       },
     };
   } catch (error) {
-    if (error instanceof AxiosError) {
-      if (error.response?.status === 422) {
-        return {
-          status: 422,
-          message: error.response?.data?.message,
-          errors: error.response?.data?.errors,
-          data: {},
-        };
-      }
-    }
-    return {
-      status: 500,
-      message: "Something went wrong.please try again!",
-      errors: {},
-      data: {},
-    };
+    return handleAxiosError(error);
   }
 }
 
@@ -85,19 +59,24 @@ export async function forgotPasswordAction(prevState: any, formData: FormData) {
       errors: {},
     };
   } catch (error) {
-    if (error instanceof AxiosError) {
-      if (error.response?.status === 422) {
-        return {
-          status: 422,
-          message: error.response?.data?.message,
-          errors: error.response?.data?.errors,
-        };
-      }
-    }
+    return handleAxiosError(error);
+  }
+}
+
+export async function resetPasswordAction(prevState: any, formData: FormData) {
+  try {
+    await axios.post(RESET_PASSWORD_URL, {
+      email: formData.get("email"),
+      password: formData.get("password"),
+      confirm_password: formData.get("confirm_password"),
+      token: formData.get("token"),
+    });
     return {
-      status: 500,
-      message: "Something went wrong.please try again!",
+      status: 200,
+      message: "Password reset successful! Login with your new password.",
       errors: {},
     };
+  } catch (error) {
+    return handleAxiosError(error);
   }
 }
