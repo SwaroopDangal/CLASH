@@ -5,7 +5,7 @@ export const LOGIN_URL = BACKEND_URL + "/api/auth/login";
 export const CHECK_CREDENTIALS_URL =
   BACKEND_URL + "/api/auth/check/credentials";
 export const REGISTER_URL = BACKEND_URL + "/api/auth/register";
-export const FORGOT_PASSWORD_URL = BACKEND_URL + "/api/auth/forget-password";
+export const FORGOT_PASSWORD_URL = BACKEND_URL + "/api/auth/forgot-password";
 export const RESET_PASSWORD_URL = BACKEND_URL + "/api/auth/reset-password";
 
 //  Clash URL
