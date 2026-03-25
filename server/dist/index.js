@@ -9,6 +9,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static("public"));
+app.use(appLimiter);
 // ROutes
 app.use(Routes);
 // * Set View engine
@@ -30,3 +31,4 @@ app.listen(PORT, () => {
 });
 // Queeues
 import "./jobs/index.js";
+import { appLimiter } from "./config/rateLimit.js";
