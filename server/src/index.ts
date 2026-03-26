@@ -2,6 +2,7 @@ import express, { Application, Request, Response } from "express";
 import "dotenv/config";
 import * as path from "path";
 import { fileURLToPath } from "url";
+import FileUpload from "express-fileupload";
 
 import Routes from "./routes/index.js";
 
@@ -14,6 +15,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static("public"));
 app.use(appLimiter);
+app.use(
+  FileUpload({
+    limits: { fileSize: 2 * 1024 * 1024 }, // 50MB
+    useTempFiles: true,
+    tempFileDir: "/tmp/",
+  }),
+);
 
 // ROutes
 app.use(Routes);
@@ -41,5 +49,4 @@ app.listen(PORT, () => {
 
 // Queeues
 import "./jobs/index.js";
-import { emailQueue, emailQueueName } from "./jobs/EmailJob.js";
 import { appLimiter } from "./config/rateLimit.js";
