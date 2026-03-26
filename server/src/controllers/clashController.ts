@@ -1,0 +1,41 @@
+import { RequestHandler } from "express";
+import { clashSchema } from "../validation/clashValidation.js";
+import { UploadedFile } from "express-fileupload";
+import { formatError, ZodError } from "zod";
+import { imageValidator, uploadFile } from "../config/helper.js";
+import { prisma } from "../config/db.js";
+
+export const postClashController: RequestHandler = async (req, res) => {
+  try {
+    const payload = clashSchema.parse(req.body);
+
+    // Check for image
+    if (req.files && req.files.image) {
+      const image = req.files.image as UploadedFile;
+      const validMsg = imageValidator(image.size, image.mimetype);
+      if (validMsg) {
+        return res.status(422).json({ errors: { message: validMsg } });
+      }
+      payload.image = await uploadFile(image);
+    } else {
+      return res.status(422).json({ errors: { message: "Image is required" } });
+    }
+    await prisma.clash.create({
+      data: {
+        title: payload.title,
+        description: payload.description,
+        image: payload.image,
+        user_id: req.user?.id!,
+        expire_at: new Date(payload.expire_at),
+      },
+    });
+    return res.status(201).json({ message: "Clash created successfully" });
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ZodError) {
+      const errors = formatError(error);
+      return res.status(422).json({ message: "Invalid data", errors });
+    }
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+};
