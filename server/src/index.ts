@@ -22,6 +22,7 @@ app.use(
     tempFileDir: "/tmp/",
   }),
 );
+app.use(express.static("public"));
 
 // ROutes
 app.use(Routes);
