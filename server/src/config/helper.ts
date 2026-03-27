@@ -4,6 +4,8 @@ import { fileURLToPath } from "url";
 import ejs from "ejs";
 import moment from "moment";
 import { supportedMimes } from "./fileSystem.js";
+import { UploadedFile } from "express-fileupload";
+import { v4 as uuidv4 } from "uuid";
 
 export const formatError = (error: ZodError): any => {
   const errors: any = {};
@@ -43,4 +45,14 @@ export const imageValidator = (size: number, mime: string) => {
   }
 
   return null;
+};
+
+export const uploadFile = async (image: UploadedFile) => {
+  const imageExt = image?.name.split(".");
+  const imageName = uuidv4() + "." + imageExt[1];
+  const uploadPath = process.cwd() + "/public/images/" + imageName;
+  image.mv(uploadPath, (err) => {
+    if (err) throw err;
+  });
+  return imageName;
 };
