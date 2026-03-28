@@ -127,3 +127,32 @@ export const updateClashController: RequestHandler = async (req, res) => {
     return res.status(500).json({ message: "Something went wrong" });
   }
 };
+
+export const deleteClashController: RequestHandler = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const clash = await prisma.clash.findUnique({
+      where: {
+        id: Number(id),
+      },
+    });
+    if (!clash) return res.status(404).json({ message: "Clash not found" });
+    if (clash) removeImage(clash?.image);
+    await prisma.clash.delete({
+      where: {
+        id: Number(id),
+      },
+    });
+    return res
+      .status(200)
+      .json({ message: "Clash deleted successfully", data: clash });
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ZodError) {
+      const errors = formatError(error);
+      return res.status(422).json({ message: "Invalid data", errors });
+    }
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+};
