@@ -2,6 +2,7 @@ import express from "express";
 import "dotenv/config";
 import * as path from "path";
 import { fileURLToPath } from "url";
+import FileUpload from "express-fileupload";
 import Routes from "./routes/index.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -10,6 +11,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static("public"));
 app.use(appLimiter);
+app.use(FileUpload({
+    limits: { fileSize: 2 * 1024 * 1024 }, // 50MB
+    useTempFiles: true,
+    tempFileDir: "/tmp/",
+}));
+app.use(express.static("public"));
 // ROutes
 app.use(Routes);
 // * Set View engine
