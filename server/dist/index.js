@@ -3,6 +3,7 @@ import "dotenv/config";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import FileUpload from "express-fileupload";
+import cors from "cors";
 import Routes from "./routes/index.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -17,6 +18,7 @@ app.use(FileUpload({
     tempFileDir: "/tmp/",
 }));
 app.use(express.static("public"));
+app.use(cors());
 // ROutes
 app.use(Routes);
 // * Set View engine
