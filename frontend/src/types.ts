@@ -9,3 +9,13 @@ type ClashFormErrorType = {
   image?: string;
   expire_at?: string;
 };
+
+type clashType = {
+  id: Number;
+  user_id: Number;
+  title: string;
+  description: string;
+  image: string;
+  created_at: string;
+  expire_at: string;
+};
