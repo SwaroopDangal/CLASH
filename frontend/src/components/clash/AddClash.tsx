@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import axios, { AxiosError } from "axios";
 import { CLASH_URL } from "@/lib/apiEndpoints";
 import { CustomUser } from "@/app/api/auth/[...nextauth]/options";
+import { clearCache } from "@/actions/commonActions";
 
 const AddClash = ({ user }: { user: CustomUser }) => {
   const [image, setImage] = useState<File | null>(null);
@@ -57,6 +58,7 @@ const AddClash = ({ user }: { user: CustomUser }) => {
       setLoading(false);
       if (data?.message) {
         setClashData({});
+        await clearCache("/dashboard");
         setDate(null);
         setImage(null);
         toast.success(data?.message);
