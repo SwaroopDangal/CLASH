@@ -43,6 +43,9 @@ export const getClashController = async (req, res) => {
             where: {
                 user_id: req.user?.id,
             },
+            orderBy: {
+                id: "desc",
+            },
         });
         return res
             .status(200)
@@ -114,7 +117,7 @@ export const updateClashController = async (req, res) => {
                 expire_at: new Date(payload.expire_at),
             },
         });
-        return res.status(201).json({ message: "Clash created successfully" });
+        return res.status(201).json({ message: "Clash updated successfully" });
     }
     catch (error) {
         console.log(error);
