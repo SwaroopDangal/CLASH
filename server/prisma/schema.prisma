@@ -37,5 +37,15 @@ model Clash{
   image String
   expire_at DateTime
   createdAt DateTime @default(now())
+  clashItems clashItem[]
   
+}
+
+model clashItem{
+  id Int @id @default(autoincrement())
+  clash Clash @relation(fields: [clash_id], references: [id],onDelete: Cascade)
+  clash_id Int
+  image String
+  count Int @default(0)
+  createdAt DateTime @default(now())
 }
