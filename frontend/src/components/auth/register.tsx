@@ -8,8 +8,15 @@ import { registerAction } from "@/actions/authActions";
 import { useFormState } from "react-dom";
 import { toast } from "sonner";
 import { SubmitButton } from "../common/SubmitBtn";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/options";
+import { redirect } from "next/dist/client/components/navigation";
 
-const Register = () => {
+const Register = async () => {
+  const session = await getServerSession(authOptions);
+  if (session) {
+    redirect("/dashboard");
+  }
   const initState = {
     status: 0,
     message: "",

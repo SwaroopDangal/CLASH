@@ -1,6 +1,5 @@
 "use client";
 import React, { useActionState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
@@ -8,8 +7,15 @@ import { SubmitButton } from "../common/SubmitBtn";
 import { toast } from "sonner";
 import { loginAction } from "@/actions/authActions";
 import { signIn } from "next-auth/react";
+import { authOptions } from "@/app/api/auth/[...nextauth]/options";
+import { getServerSession } from "next-auth/next";
+import { redirect } from "next/navigation";
 
-const Login = () => {
+const Login = async () => {
+  const session = await getServerSession(authOptions);
+  if (session) {
+    redirect("/dashboard");
+  }
   const initState = {
     status: 0,
     message: "",
