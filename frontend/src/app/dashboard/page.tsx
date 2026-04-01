@@ -3,14 +3,24 @@ import AddClash from "@/components/clash/AddClash";
 import React from "react";
 import { authOptions, CustomSession } from "../api/auth/[...nextauth]/options";
 import { getServerSession } from "next-auth";
+import { fetchClash } from "../fetch/clashFetch";
+import ClashCard from "@/components/clash/ClashCard";
 
 const page = async () => {
   const session: CustomSession | null = await getServerSession(authOptions);
+  const clashs: Array<clashType> | [] = await fetchClash(session?.user?.token!);
+
   return (
     <div>
       <Navbar />
       <div className="text-end mt-4">
         <AddClash user={session?.user!} />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {clashs.length > 0 &&
+          clashs.map((item, index) => (
+            <ClashCard clash={item} key={index} token={session?.user?.token!} />
+          ))}
       </div>
     </div>
   );
