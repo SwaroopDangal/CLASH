@@ -19,3 +19,7 @@ type clashType = {
   created_at: string;
   expire_at: string;
 };
+
+type clashItemForm = {
+  image: File | null;
+}
