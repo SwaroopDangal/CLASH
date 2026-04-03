@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { clashSchema } from "../validation/clashValidation.js";
-import { UploadedFile } from "express-fileupload";
+import { FileArray, UploadedFile } from "express-fileupload";
 import { formatError, ZodError } from "zod";
 import { imageValidator, removeImage, uploadFile } from "../config/helper.js";
 import { prisma } from "../config/db.js";
@@ -158,4 +158,35 @@ export const deleteClashController: RequestHandler = async (req, res) => {
     }
     return res.status(500).json({ message: "Something went wrong" });
   }
+};
+
+export const addClashItemsController: RequestHandler = async (req, res) => {
+  const { id } = req.body;
+  const files: FileArray | null | undefined = req.files;
+  let imgErrors: Array<string> = [];
+  const images = (files?.["images[]"] as UploadedFile[]) || [];
+  if (images.length >= 2) {
+    images.map((image) => {
+      const validMsg = imageValidator(image.size, image.mimetype);
+      if (validMsg) imgErrors.push(validMsg);
+    });
+    if (imgErrors.length > 0) {
+      return res.status(422).json({ errors: imgErrors });
+    }
+    let uploadedImages: string[] = [];
+    images.map((image) => {
+      uploadedImages.push(uploadFile(image));
+    });
+
+    uploadedImages.map(async (item) => {
+      await prisma.clashItem.create({
+        data: {
+          image:item,
+          clash_id: Number(id),
+        },
+      });
+    });
+    return res.status(201).json({ message: "Clash items added successfully" });
+  }
+  return res.status(422).json({ errors: ["Please upload both images"] });
 };

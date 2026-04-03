@@ -8,6 +8,6 @@ const router = Router();
 
 router.use("/api/auth", AuthRoutes);
 router.use("/", verifyRoutes);
-router.use("/api/clash", authMiddleware, clashRoutes);
+router.use("/api/clash", clashRoutes);
 
 export default router;
