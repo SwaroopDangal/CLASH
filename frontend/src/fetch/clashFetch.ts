@@ -21,3 +21,19 @@ export async function fetchClash(token: string) {
   }
   return [];
 }
+
+export async function fetchClashById(id: Number) {
+  const res = await fetch(`${CLASH_URL}/${id}`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch clash");
+  }
+
+  const response = await res.json();
+  if (response?.data) {
+    return response.data;
+  }
+  return [];
+}
