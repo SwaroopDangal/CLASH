@@ -18,8 +18,22 @@ type clashType = {
   image: string;
   created_at: string;
   expire_at: string;
+  clashItems: Array<clashItems>;
+  clashComment: Array<clashComment>;
 };
 
 type clashItemForm = {
   image: File | null;
-}
+};
+
+type clashItems = {
+  id: Number;
+  image: string;
+  count: Number;
+};
+
+type clashComment = {
+  id: Number;
+  comment: string;
+  createdAt: string;
+};
