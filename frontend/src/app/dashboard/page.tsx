@@ -3,7 +3,7 @@ import AddClash from "@/components/clash/AddClash";
 import React from "react";
 import { authOptions, CustomSession } from "../api/auth/[...nextauth]/options";
 import { getServerSession } from "next-auth";
-import { fetchClash } from "../fetch/clashFetch";
+import { fetchClash } from "../../fetch/clashFetch";
 import ClashCard from "@/components/clash/ClashCard";
 
 const page = async () => {

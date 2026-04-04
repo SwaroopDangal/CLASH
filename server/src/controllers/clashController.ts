@@ -70,6 +70,25 @@ export const getClashByIdController: RequestHandler = async (req, res) => {
         id: Number(req.params.id),
         user_id: req.user?.id!,
       },
+      include: {
+        clashItems: {
+          select: {
+            image: true,
+            id: true,
+            count: true,
+          },
+        },
+        clashComments: {
+          select: {
+            id: true,
+            comment: true,
+            createdAt: true,
+          },
+          orderBy: {
+            id: "desc",
+          },
+        },
+      },
     });
     return res
       .status(200)
@@ -181,7 +200,7 @@ export const addClashItemsController: RequestHandler = async (req, res) => {
     uploadedImages.map(async (item) => {
       await prisma.clashItem.create({
         data: {
-          image:item,
+          image: item,
           clash_id: Number(id),
         },
       });
