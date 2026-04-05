@@ -4,6 +4,8 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import FileUpload from "express-fileupload";
 import cors from "cors";
+import { Server } from "socket.io";
+import { createServer, Server as HttpServer } from "http";
 
 import Routes from "./routes/index.js";
 
@@ -11,6 +13,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app: Application = express();
 const PORT = process.env.PORT || 3000;
+
+const server = createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+  },
+});
+
+export { io };
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
