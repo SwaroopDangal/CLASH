@@ -11,11 +11,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/options";
 import { getServerSession } from "next-auth/next";
 import { redirect } from "next/navigation";
 
-const Login = async () => {
-  const session = await getServerSession(authOptions);
-  if (session) {
-    redirect("/dashboard");
-  }
+const Login = () => {
   const initState = {
     status: 0,
     message: "",

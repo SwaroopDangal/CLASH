@@ -35,7 +35,7 @@ export const imageValidator = (size, mime) => {
     }
     return null;
 };
-export const uploadFile = async (image) => {
+export const uploadFile = (image) => {
     const imageExt = image?.name.split(".");
     const imageName = uuidv4() + "." + imageExt[1];
     const uploadPath = process.cwd() + "/public/images/" + imageName;

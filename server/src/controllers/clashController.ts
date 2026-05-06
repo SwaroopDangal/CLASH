@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { clashSchema } from "../validation/clashValidation.js";
 import { FileArray, UploadedFile } from "express-fileupload";
-import { formatError, ZodError } from "zod";
+import { date, formatError, ZodError } from "zod";
 import { imageValidator, removeImage, uploadFile } from "../config/helper.js";
 import { prisma } from "../config/db.js";
 
@@ -65,10 +65,12 @@ export const getClashController: RequestHandler = async (req, res) => {
 
 export const getClashByIdController: RequestHandler = async (req, res) => {
   try {
+    console.log(req.params);
+    const id = Number(req.params.id);
+    console.log(id);
     const clash = await prisma.clash.findUnique({
       where: {
-        id: Number(req.params.id),
-        user_id: req.user?.id!,
+        id: id,
       },
       include: {
         clashItems: {
@@ -90,6 +92,8 @@ export const getClashByIdController: RequestHandler = async (req, res) => {
         },
       },
     });
+
+    console.log(clash);
     return res
       .status(200)
       .json({ message: "Clash Fetched successfully", data: clash });

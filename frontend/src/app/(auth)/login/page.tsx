@@ -1,8 +1,15 @@
+import { authOptions } from "@/app/api/auth/[...nextauth]/options";
 import Login from "@/components/auth/Login";
+import { getServerSession } from "next-auth";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import React from "react";
 
-const page = () => {
+const page = async () => {
+  const session = await getServerSession(authOptions);
+  if (session) {
+    redirect("/dashboard");
+  }
   return (
     <div className="flex justify-center items-center min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
       <div className="w-full max-w-md mx-4 shadow-2xl rounded-2xl py-8 px-6 bg-white">

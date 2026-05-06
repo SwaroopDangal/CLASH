@@ -2,8 +2,12 @@ import Navbar from "@/components/base/Navbar";
 import Clashing from "@/components/clash/Clashing";
 import { fetchClashById } from "@/fetch/clashFetch";
 
-const page = async ({ params }: { params: { id: string } }) => {
-  const clash: clashType | null = await fetchClashById(Number(params.id));
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const resolvedParams = await params;
+
+  const id = Number(resolvedParams.id);
+
+  const clash: clashType | null = await fetchClashById(id);
 
   return (
     <div className="container">

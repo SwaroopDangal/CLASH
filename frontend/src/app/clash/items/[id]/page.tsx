@@ -9,10 +9,13 @@ import { fetchClashById } from "@/fetch/clashFetch";
 import { getServerSession } from "next-auth";
 import React from "react";
 
-const page = async ({ params }: { params: { id: string } }) => {
+const page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const session: CustomSession | null = await getServerSession(authOptions);
 
-  const clash: clashType | null = await fetchClashById(Number(params.id));
+  const resolvedParams = await params;
+  const clash: clashType | null = await fetchClashById(
+    Number(resolvedParams.id),
+  );
 
   return (
     <div className="container">
