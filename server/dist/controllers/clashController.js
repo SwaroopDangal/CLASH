@@ -62,12 +62,34 @@ export const getClashController = async (req, res) => {
 };
 export const getClashByIdController = async (req, res) => {
     try {
+        console.log(req.params);
+        const id = Number(req.params.id);
+        console.log(id);
         const clash = await prisma.clash.findUnique({
             where: {
-                id: Number(req.params.id),
-                user_id: req.user?.id,
+                id: id,
+            },
+            include: {
+                clashItems: {
+                    select: {
+                        image: true,
+                        id: true,
+                        count: true,
+                    },
+                },
+                clashComments: {
+                    select: {
+                        id: true,
+                        comment: true,
+                        createdAt: true,
+                    },
+                    orderBy: {
+                        id: "desc",
+                    },
+                },
             },
         });
+        console.log(clash);
         return res
             .status(200)
             .json({ message: "Clash Fetched successfully", data: clash });
@@ -157,4 +179,34 @@ export const deleteClashController = async (req, res) => {
         }
         return res.status(500).json({ message: "Something went wrong" });
     }
+};
+export const addClashItemsController = async (req, res) => {
+    const { id } = req.body;
+    const files = req.files;
+    let imgErrors = [];
+    const images = files?.["images[]"] || [];
+    if (images.length >= 2) {
+        images.map((image) => {
+            const validMsg = imageValidator(image.size, image.mimetype);
+            if (validMsg)
+                imgErrors.push(validMsg);
+        });
+        if (imgErrors.length > 0) {
+            return res.status(422).json({ errors: imgErrors });
+        }
+        let uploadedImages = [];
+        images.map((image) => {
+            uploadedImages.push(uploadFile(image));
+        });
+        uploadedImages.map(async (item) => {
+            await prisma.clashItem.create({
+                data: {
+                    image: item,
+                    clash_id: Number(id),
+                },
+            });
+        });
+        return res.status(201).json({ message: "Clash items added successfully" });
+    }
+    return res.status(422).json({ errors: ["Please upload both images"] });
 };
